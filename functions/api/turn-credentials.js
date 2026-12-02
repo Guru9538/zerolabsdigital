@@ -6,26 +6,29 @@ export async function onRequestGet(context) {
     { urls: "stun:stun1.l.google.com:19302" }
   ];
 
-  if (env.METERED_TURN_DOMAIN && env.METERED_TURN_API_KEY) {
+  const domain = (env.METERED_TURN_DOMAIN || "").trim();
+  const apiKey = (env.METERED_TURN_API_KEY || "").trim();
+  let debugError = null;
+
+  if (domain && apiKey) {
     try {
-      const r = await fetch(`https://${env.METERED_TURN_DOMAIN}/api/v1/turn/credentials?apiKey=${env.METERED_TURN_API_KEY}`);
+      const r = await fetch(`https://${domain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(apiKey)}`);
       if (r.ok) {
         const iceServers = await r.json();
         return new Response(JSON.stringify({ ok: true, provider: "metered", iceServers }), { status: 200, headers });
       }
-    } catch (e) {}
+      debugError = `HTTP ${r.status}`;
+    } catch (e) {
+      debugError = e.message || "fetch-error";
+    }
   }
 
-  if (env.TURN_URL && env.TURN_USERNAME && env.TURN_CREDENTIAL) {
-    return new Response(JSON.stringify({
-      ok: true,
-      provider: "env-turn",
-      iceServers: [
-        ...defaultStun,
-        { urls: env.TURN_URL, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL }
-      ]
-    }), { status: 200, headers });
-  }
-
-  return new Response(JSON.stringify({ ok: true, provider: "stun-only", iceServers: defaultStun }), { status: 200, headers });
+  return new Response(JSON.stringify({
+    ok: true,
+    provider: "stun-only",
+    hasDomain: !!domain,
+    hasKey: !!apiKey,
+    debugError,
+    iceServers: defaultStun
+  }), { status: 200, headers });
 }
