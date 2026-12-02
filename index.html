@@ -5067,6 +5067,7 @@
               aud.autoplay = true;
               aud.srcObject = rtcRemoteStreams[pid];
               audioBox.appendChild(aud);
+              aud.play().catch(() => {});
             });
           }
           return;
@@ -5102,6 +5103,7 @@
           v.autoplay = true; v.playsInline = true;
           v.className = "w-full h-full object-cover";
           v.srcObject = rtcRemoteStreams[pid];
+          setTimeout(() => { v.play().catch(() => {}); }, 50);
           const lbl = document.createElement("span");
           lbl.className = "absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-950/80 text-white text-[10px] font-semibold";
           lbl.textContent = pName;
@@ -6120,7 +6122,8 @@
               });
               const data = await resp.json().catch(() => ({}));
               if (!resp.ok || !data.ok) {
-                errBox.textContent = data.error || `External email failed (HTTP ${resp.status}). Ensure RESEND_API_KEY is configured on Cloudflare Pages.`;
+                const mailtoHref = `mailto:${encodeURIComponent(obj.externalTo)}?subject=${encodeURIComponent(obj.subject)}&body=${encodeURIComponent(obj.body)}`;
+                errBox.innerHTML = `${esc(data.error || "External email backend not active (HTTP " + resp.status + ").")} <a href="${mailtoHref}" target="_blank" rel="noopener" class="underline font-bold ml-1 text-brand-700">Open in Gmail / Mail App →</a>`;
                 errBox.classList.remove("hidden");
                 btn.disabled = false;
                 btn.textContent = "Send Mail";
