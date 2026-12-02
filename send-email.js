@@ -15,14 +15,15 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: false, error: "Missing required fields: to, subject, body." }), { status: 400, headers: corsHeaders });
     }
 
-    if (!env.RESEND_API_KEY) {
+    const resendKey = (env.RESEND_API_KEY || "").trim();
+    if (!resendKey) {
       return new Response(JSON.stringify({
         ok: false,
         error: "External email service is not configured. Set RESEND_API_KEY and EMAIL_FROM in Cloudflare Pages Environment Variables."
       }), { status: 503, headers: corsHeaders });
     }
 
-    const fromAddress = env.EMAIL_FROM || "ZERO Labs DIGITALS <onboarding@resend.dev>";
+    const fromAddress = (env.EMAIL_FROM || "ZERO Labs DIGITALS <onboarding@resend.dev>").trim();
     const payload = {
       from: fromAddress,
       to: Array.isArray(to) ? to : [to],
@@ -43,15 +44,15 @@ export async function onRequestPost(context) {
     const resp = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Authorization": `Bearer ${resendKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify(payload)
     });
 
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      return new Response(JSON.stringify({ ok: false, error: data.message || "Email provider rejected request." }), { status: resp.status, headers: corsHeaders });
+      return new Response(JSON.stringify({ ok: false, error: data.message || `Email provider rejected request (HTTP ${resp.status}).` }), { status: resp.status, headers: corsHeaders });
     }
     return new Response(JSON.stringify({ ok: true, id: data.id }), { status: 200, headers: corsHeaders });
   } catch (err) {

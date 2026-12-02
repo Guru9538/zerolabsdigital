@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ZERO Labs Chat" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>ZERO Labs DIGITALS — HRMS & Company Management Suite</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -844,12 +850,19 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: TEAM CHATS ==================== -->
+      <!-- ==================== TAB 10: MICROSOFT TEAMS-STYLE CHATS ==================== -->
       <section id="view-chats" class="tab-view hidden">
-        <div class="glass-card rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
-          <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 p-4 space-y-4">
+        <div class="glass-card rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
+          <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-4">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="chat-search-input" type="text" placeholder="Search chats or people..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Company Channels</p>
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Teams &amp; Channels</p>
+                <button id="chat-new-channel-btn" type="button" class="text-[11px] font-bold text-brand-600 hover:underline">+ Channel</button>
+              </div>
               <div id="chat-channels-list" class="space-y-1"></div>
             </div>
             <div>
@@ -859,20 +872,52 @@
           </div>
 
           <div class="md:col-span-8 flex flex-col bg-white">
-            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h3 id="chat-active-title" class="text-sm font-bold text-slate-900"># general</h3>
-                <p id="chat-active-sub" class="text-[11px] text-slate-500">ZERO Labs DIGITALS Team Channel</p>
+            <!-- Teams Chat Header -->
+            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 id="chat-active-title" class="text-sm font-bold text-slate-900 truncate"># general</h3>
+                <p id="chat-active-sub" class="text-[11px] text-slate-500 truncate">ZERO Labs DIGITALS Team Channel</p>
               </div>
-              <button id="chat-quick-call-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-200">
-                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
-                Start Call
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button id="chat-download-app-btn" type="button" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-2xs transition" title="Install or Download Chat App">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Get Chat App
+                </button>
+                <button id="chat-audio-call-btn" type="button" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-200">
+                  <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                  Audio
+                </button>
+                <button id="chat-quick-call-btn" type="button" class="inline-flex items-center gap-1 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-brand-200">
+                  <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                  Video Call
+                </button>
+              </div>
             </div>
+
+            <!-- Pinned Message Bar -->
+            <div id="chat-pinned-bar" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+              <span id="chat-pinned-text" class="truncate font-medium"></span>
+              <button id="chat-unpin-btn" type="button" class="text-[11px] font-bold text-amber-700 hover:underline shrink-0">Unpin</button>
+            </div>
+
+            <!-- Messages Stream -->
             <div id="chat-messages-box" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[380px] bg-slate-50/40"></div>
+
+            <!-- Reply / Attachment Preview Bar -->
+            <div id="chat-reply-bar" class="hidden px-4 py-2 bg-brand-50 border-t border-brand-100 text-xs text-brand-800 flex items-center justify-between gap-2">
+              <span id="chat-reply-text" class="truncate"></span>
+              <button id="chat-cancel-reply-btn" type="button" class="text-[11px] font-bold text-rose-600">Cancel</button>
+            </div>
+
+            <!-- Teams Composer Bar -->
             <form id="chat-send-form" class="p-3 border-t border-slate-200 flex items-center gap-2 bg-white">
-              <input id="chat-msg-input" type="text" required placeholder="Type a message..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
-              <button type="submit" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl">
+              <label class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer shrink-0" title="Attach image or file">
+                <i data-lucide="paperclip" class="w-4 h-4"></i>
+                <input id="chat-file-input" type="file" class="hidden" />
+              </label>
+              <button id="chat-emoji-btn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0 text-sm" title="Insert Emoji">😊</button>
+              <input id="chat-msg-input" type="text" placeholder="Type a message, @mention, or attach a file..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <button type="submit" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shrink-0">
                 <i data-lucide="send" class="w-4 h-4"></i>
                 Send
               </button>
@@ -922,34 +967,100 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 12: INTERNAL MAIL ==================== -->
+      <!-- ==================== TAB 12: MICROSOFT-STYLE 3-PANE MAIL ==================== -->
       <section id="view-mail" class="tab-view hidden">
-        <div class="glass-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
-          <!-- Mail Sidebar & Message List -->
-          <div class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1" id="mail-folder-tabs">
-                <button type="button" data-mail-folder="inbox" class="mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white">Inbox</button>
-                <button type="button" data-mail-folder="sent" class="mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Sent</button>
-                <button type="button" data-mail-folder="drafts" class="mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Drafts</button>
-                <button type="button" data-mail-folder="starred" class="mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Starred</button>
-                <button type="button" data-mail-folder="trash" class="mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Trash</button>
+        <div class="bg-[#f6f8fc] rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs min-h-[600px] flex flex-col">
+          <!-- Gmail Top Search Bar -->
+          <div class="px-4 py-2.5 bg-[#f6f8fc] border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
+                <i data-lucide="mail" class="w-4 h-4 text-[#ea4335]"></i>
               </div>
-              <button id="mail-compose-btn" type="button" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
-                <i data-lucide="pen-square" class="w-3.5 h-3.5"></i>
-                Compose
+              <span class="text-base font-bold text-slate-800 tracking-tight">Mail</span>
+            </div>
+            <div class="flex-1 max-w-2xl relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="mail-search" type="text" placeholder="Search mail" class="w-full pl-10 pr-10 py-2 text-xs sm:text-sm rounded-full bg-[#eaf1fb] hover:bg-[#e1eaf8] focus:bg-white border border-transparent focus:border-slate-300 focus:shadow-xs focus:outline-none text-slate-800 transition" />
+              <button id="mail-search-filter-btn" type="button" title="Toggle Unread Filter" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-200/70 text-slate-600">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-            <input id="mail-search" type="text" placeholder="Search subject, sender..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <div id="mail-list" class="space-y-2 flex-1 max-h-[390px] overflow-y-auto pr-1"></div>
+            <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <span id="mail-range-label">0 emails</span>
+            </div>
           </div>
 
-          <!-- Mail Reader Pane -->
-          <div id="mail-reader" class="lg:col-span-7 bg-white p-5 flex flex-col justify-between">
-            <div class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 py-12">
-              <i data-lucide="mail-open" class="w-10 h-10 mb-2 opacity-40"></i>
-              <p class="text-sm font-semibold">Select an email to read</p>
-              <p class="text-xs mt-1">Or click Compose to send an internal email</p>
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+            <!-- Gmail Left Sidebar -->
+            <div class="lg:col-span-3 xl:col-span-2 bg-[#f6f8fc] p-3 flex flex-col gap-3 border-b lg:border-b-0 lg:border-r border-slate-200/70">
+              <button id="mail-compose-btn" type="button" class="inline-flex items-center justify-center lg:justify-start gap-2.5 bg-[#c2e7ff] hover:bg-[#b2dcfb] hover:shadow-sm text-[#001d35] text-xs sm:text-sm font-semibold py-3 px-5 rounded-2xl transition w-full lg:w-fit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+                Compose
+              </button>
+
+              <div class="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0" id="mail-folder-tabs">
+                <button type="button" data-mail-folder="inbox" class="mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs font-bold bg-[#d3e3fd] text-[#001d35]">
+                  <span class="flex items-center gap-3"><i data-lucide="inbox" class="w-4 h-4"></i> Inbox</span>
+                  <span id="mail-inbox-count" class="text-[11px] font-bold text-[#001d35] hidden">0</span>
+                </button>
+                <button type="button" data-mail-folder="starred" class="mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs font-medium text-slate-700 hover:bg-[#eaeef5]">
+                  <span class="flex items-center gap-3"><i data-lucide="star" class="w-4 h-4"></i> Starred</span>
+                </button>
+                <button type="button" data-mail-folder="sent" class="mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs font-medium text-slate-700 hover:bg-[#eaeef5]">
+                  <span class="flex items-center gap-3"><i data-lucide="send" class="w-4 h-4"></i> Sent</span>
+                </button>
+                <button type="button" data-mail-folder="drafts" class="mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs font-medium text-slate-700 hover:bg-[#eaeef5]">
+                  <span class="flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4"></i> Drafts</span>
+                  <span id="mail-drafts-count" class="text-[11px] font-semibold text-slate-600 hidden">0</span>
+                </button>
+                <button type="button" data-mail-folder="trash" class="mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs font-medium text-slate-700 hover:bg-[#eaeef5]">
+                  <span class="flex items-center gap-3"><i data-lucide="trash-2" class="w-4 h-4"></i> Trash</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gmail Main Inbox / Reading Area -->
+            <div class="lg:col-span-9 xl:col-span-10 bg-white lg:rounded-tl-2xl flex flex-col overflow-hidden">
+              <!-- List Pane -->
+              <div id="mail-list-pane" class="flex-1 flex flex-col">
+                <!-- Toolbar -->
+                <div class="px-4 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button id="mail-refresh-btn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-600" title="Refresh">
+                      <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                    </button>
+                    <h3 id="mail-folder-heading" class="text-xs font-bold text-slate-700">Inbox</h3>
+                  </div>
+                  <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+                    <button type="button" id="mail-filter-all" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs">All</button>
+                    <button type="button" id="mail-filter-unread" class="px-2.5 py-1 rounded-md text-slate-600">Unread</button>
+                  </div>
+                </div>
+
+                <!-- Gmail Category Tabs (Primary | External | Updates) -->
+                <div id="mail-category-tabs" class="grid grid-cols-3 border-b border-slate-200/80 bg-white text-xs font-semibold">
+                  <button type="button" data-mail-cat="primary" class="mail-cat-btn flex items-center gap-2 px-4 py-3 border-b-2 border-[#0b57d0] text-[#0b57d0] bg-white">
+                    <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">Primary</span>
+                  </button>
+                  <button type="button" data-mail-cat="external" class="mail-cat-btn flex items-center gap-2 px-4 py-3 border-b-2 border-transparent text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">External</span>
+                    <span id="mail-ext-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-600 text-white">0</span>
+                  </button>
+                  <button type="button" data-mail-cat="updates" class="mail-cat-btn flex items-center gap-2 px-4 py-3 border-b-2 border-transparent text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                    <span class="truncate">Updates</span>
+                    <span id="mail-upd-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-amber-600 text-white">0</span>
+                  </button>
+                </div>
+
+                <!-- Single-line Gmail Message List -->
+                <div id="mail-list" class="divide-y divide-slate-100 flex-1 max-h-[500px] overflow-y-auto"></div>
+              </div>
+
+              <!-- Reading Pane (Gmail full-pane view when an email is clicked) -->
+              <div id="mail-reader" class="hidden flex-1 bg-white p-5 flex-col justify-between"></div>
             </div>
           </div>
         </div>
@@ -1746,6 +1857,8 @@
             { id: "EV-902", title: "Q4 Sprint Planning", date: "2026-12-02", time: "11:00", category: "Meeting", note: "Engineering & Design roadmap alignment" },
             { id: "EV-903", title: "ZERO Labs Townhall", date: "2026-12-05", time: "16:00", category: "Company", note: "All-hands quarterly review" }
           ],
+          customChannels: [],
+          pinnedChats: {},
           chats: {
             "ch-general": [
               { id: "M-1", senderId: "ZLD-ADMIN", senderName: "HR Admin", text: "Welcome to ZERO Labs DIGITALS Team Chat! All updates and quick discussions happen here.", time: "09:30" },
@@ -1796,6 +1909,8 @@
       if (!Array.isArray(state.holidays)) state.holidays = getDefaultState().holidays;
       if (!Array.isArray(state.calendarEvents)) state.calendarEvents = getDefaultState().calendarEvents;
       if (!state.chats || typeof state.chats !== "object") state.chats = getDefaultState().chats;
+      if (!Array.isArray(state.customChannels)) state.customChannels = [];
+      if (!state.pinnedChats || typeof state.pinnedChats !== "object") state.pinnedChats = {};
       if (!Array.isArray(state.meetings)) state.meetings = getDefaultState().meetings;
       if (!Array.isArray(state.calls)) state.calls = getDefaultState().calls;
       if (!Array.isArray(state.mails)) state.mails = getDefaultState().mails;
@@ -4807,16 +4922,21 @@
         });
       }
 
+      let chatReplyTo = null;
+      let chatPendingAttachment = null;
+
       function renderChats(mode) {
         if (mode) mountCollabSection("view-chats", "ep-chats-mount", mode);
-        const channels = [
+        const q = (document.getElementById("chat-search-input") ? document.getElementById("chat-search-input").value : "").toLowerCase().trim();
+        const defaultChannels = [
           { key: "ch-general", label: "# general", sub: "All ZERO Labs DIGITALS staff" },
           { key: "ch-engineering", label: "# engineering", sub: "Dev & QA updates" },
           { key: "ch-design", label: "# design", sub: "UI/UX & branding" }
         ];
+        const channels = [...defaultChannels, ...(state.customChannels || [])].filter(c => !q || c.label.toLowerCase().includes(q));
         const chBox = document.getElementById("chat-channels-list");
         chBox.innerHTML = channels.map(c => `
-          <button type="button" data-chat-key="${c.key}" data-chat-peer="${c.key}" data-chat-label="${c.label}" data-chat-sub="${c.sub}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition ${activeChatKey === c.key ? "bg-brand-600 text-white" : "text-slate-700 hover:bg-slate-200/70"}">${c.label}</button>
+          <button type="button" data-chat-key="${esc(c.key)}" data-chat-peer="${esc(c.key)}" data-chat-label="${esc(c.label)}" data-chat-sub="${esc(c.sub)}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition ${activeChatKey === c.key ? "bg-brand-600 text-white" : "text-slate-700 hover:bg-slate-200/70"}">${esc(c.label)}</button>
         `).join("");
 
         const actor = getCurrentActor();
@@ -4829,12 +4949,18 @@
         });
 
         const dmBox = document.getElementById("chat-dm-list");
-        dmBox.innerHTML = dmList.map(p => {
+        dmBox.innerHTML = dmList.filter(p => !q || p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q)).map(p => {
           const dmKey = "dm-" + [actor.id, p.id].sort().join("_");
+          const isOnline = onlinePresenceMap[p.id] && onlinePresenceMap[p.id].online;
           return `
-            <button type="button" data-chat-key="${dmKey}" data-chat-peer="${esc(p.id)}" data-chat-label="${esc(p.name)}" data-chat-sub="${esc(p.role)} (${esc(p.id)})" data-dm-name="${esc(p.name)}" data-dm-id="${esc(p.id)}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition ${activeChatKey === dmKey ? "bg-brand-600 text-white" : "text-slate-700 hover:bg-slate-200/70"}">
-              <span class="w-6 h-6 rounded-full ${activeChatKey === dmKey ? "bg-white/20 text-white" : "bg-brand-100 text-brand-700"} font-bold text-[10px] flex items-center justify-center shrink-0">${esc(getInitials2(p.name))}</span>
-              <span class="truncate">${esc(p.name)}</span>
+            <button type="button" data-chat-key="${dmKey}" data-chat-peer="${esc(p.id)}" data-chat-label="${esc(p.name)}" data-chat-sub="${esc(p.role)} (${esc(p.id)})" data-dm-name="${esc(p.name)}" data-dm-id="${esc(p.id)}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between gap-2 transition ${activeChatKey === dmKey ? "bg-brand-600 text-white" : "text-slate-700 hover:bg-slate-200/70"}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="relative w-6 h-6 rounded-full ${activeChatKey === dmKey ? "bg-white/20 text-white" : "bg-brand-100 text-brand-700"} font-bold text-[10px] flex items-center justify-center shrink-0">
+                  ${esc(getInitials2(p.name))}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white ${isOnline ? "bg-emerald-500" : "bg-slate-300"}"></span>
+                </span>
+                <span class="truncate">${esc(p.name)}</span>
+              </div>
             </button>
           `;
         }).join("");
@@ -4845,23 +4971,106 @@
             activeChatPeerId = btn.dataset.chatPeer || btn.dataset.chatKey;
             document.getElementById("chat-active-title").textContent = btn.dataset.chatLabel;
             document.getElementById("chat-active-sub").textContent = btn.dataset.chatSub;
+            saveSessionState();
             renderChats();
           });
         });
 
-        const msgs = state.chats[activeChatKey] || [];
+        // Pinned message bar
+        const pinnedBar = document.getElementById("chat-pinned-bar");
+        const pinned = state.pinnedChats && state.pinnedChats[activeChatKey];
+        if (pinned && pinnedBar) {
+          document.getElementById("chat-pinned-text").textContent = `📌 Pinned (${pinned.senderName}): ${pinned.text}`;
+          pinnedBar.classList.remove("hidden");
+        } else if (pinnedBar) {
+          pinnedBar.classList.add("hidden");
+        }
+
+        const msgs = (state.chats[activeChatKey] || []).filter(m => !q || (m.text || "").toLowerCase().includes(q) || (m.senderName || "").toLowerCase().includes(q));
         const msgBox = document.getElementById("chat-messages-box");
+        const reactionEmojis = ["👍", "❤️", "😂", "🎉", "👀"];
+
         msgBox.innerHTML = msgs.length ? msgs.map(m => {
           const mine = m.senderId === actor.id;
+          const reacts = m.reactions || {};
+          const reactPills = Object.keys(reacts).filter(em => reacts[em] && reacts[em].length > 0).map(em => `
+            <button type="button" data-react-msg="${esc(m.id)}" data-react-emoji="${em}" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${reacts[em].includes(actor.id) ? "bg-brand-100 border-brand-400 text-brand-800" : "bg-slate-100 border-slate-200 text-slate-600"}">${em} ${reacts[em].length}</button>
+          `).join("");
+
+          const attHtml = m.attachment ? (
+            (m.attachment.dataUrl || "").startsWith("data:image/")
+              ? `<a href="${m.attachment.dataUrl}" download="${esc(m.attachment.name)}" class="block mt-1.5"><img src="${m.attachment.dataUrl}" alt="${esc(m.attachment.name)}" class="max-h-40 rounded-lg border border-slate-200" /></a>`
+              : `<a href="${m.attachment.dataUrl}" download="${esc(m.attachment.name)}" class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-semibold">📎 ${esc(m.attachment.name)}</a>`
+          ) : "";
+
           return `
-            <div class="flex ${mine ? "justify-end" : "justify-start"}">
-              <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs ${mine ? "bg-brand-600 text-white rounded-br-sm" : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"}">
-                <p class="font-bold text-[10px] ${mine ? "text-brand-100" : "text-brand-700"} mb-0.5">${esc(m.senderName)} • ${esc(m.time)}</p>
-                <p class="leading-relaxed">${esc(m.text)}</p>
+            <div class="flex ${mine ? "justify-end" : "justify-start"} group">
+              <div class="max-w-[82%] space-y-1">
+                <div class="rounded-2xl px-3.5 py-2.5 text-xs ${mine ? "bg-brand-600 text-white rounded-br-sm" : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"}">
+                  <p class="font-bold text-[10px] ${mine ? "text-brand-100" : "text-brand-700"} mb-0.5">${esc(m.senderName)} • ${esc(m.time)}</p>
+                  ${m.replyTo ? `<div class="mb-1.5 px-2 py-1 rounded-lg text-[10px] ${mine ? "bg-white/15 text-brand-50" : "bg-slate-100 text-slate-600"} border-l-2 border-amber-400"><strong>${esc(m.replyTo.senderName)}:</strong> ${esc(m.replyTo.text)}</div>` : ""}
+                  <p class="leading-relaxed whitespace-pre-wrap">${esc(m.text)}</p>
+                  ${attHtml}
+                </div>
+                <div class="flex flex-wrap items-center gap-1 ${mine ? "justify-end" : "justify-start"}">
+                  ${reactPills}
+                  <div class="inline-flex items-center gap-0.5 opacity-80 hover:opacity-100">
+                    ${reactionEmojis.map(em => `<button type="button" data-react-msg="${esc(m.id)}" data-react-emoji="${em}" class="text-[11px] px-1 hover:scale-125 transition">${em}</button>`).join("")}
+                    <button type="button" data-reply-msg="${esc(m.id)}" class="text-[10px] font-semibold text-slate-500 hover:text-brand-600 px-1.5">Reply</button>
+                    <button type="button" data-pin-msg="${esc(m.id)}" class="text-[10px] font-semibold text-slate-500 hover:text-amber-600 px-1">Pin</button>
+                    ${mine ? `<button type="button" data-del-msg="${esc(m.id)}" class="text-[10px] font-semibold text-slate-400 hover:text-rose-600 px-1">Del</button>` : ""}
+                  </div>
+                </div>
               </div>
             </div>
           `;
         }).join("") : `<p class="text-xs text-slate-400 text-center py-8">No messages yet. Start the conversation below!</p>`;
+
+        msgBox.querySelectorAll("[data-react-msg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const msg = (state.chats[activeChatKey] || []).find(x => x.id === btn.dataset.reactMsg);
+            if (!msg) return;
+            if (!msg.reactions) msg.reactions = {};
+            const em = btn.dataset.reactEmoji;
+            if (!Array.isArray(msg.reactions[em])) msg.reactions[em] = [];
+            const idx = msg.reactions[em].indexOf(actor.id);
+            if (idx >= 0) msg.reactions[em].splice(idx, 1);
+            else msg.reactions[em].push(actor.id);
+            saveState();
+            renderChats();
+          });
+        });
+
+        msgBox.querySelectorAll("[data-reply-msg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const msg = (state.chats[activeChatKey] || []).find(x => x.id === btn.dataset.replyMsg);
+            if (!msg) return;
+            chatReplyTo = { id: msg.id, senderName: msg.senderName, text: (msg.text || "Attachment").slice(0, 80) };
+            document.getElementById("chat-reply-text").textContent = `Replying to ${chatReplyTo.senderName}: "${chatReplyTo.text}"`;
+            document.getElementById("chat-reply-bar").classList.remove("hidden");
+            document.getElementById("chat-msg-input").focus();
+          });
+        });
+
+        msgBox.querySelectorAll("[data-pin-msg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const msg = (state.chats[activeChatKey] || []).find(x => x.id === btn.dataset.pinMsg);
+            if (!msg) return;
+            state.pinnedChats[activeChatKey] = { id: msg.id, senderName: msg.senderName, text: msg.text || "Attachment" };
+            saveState();
+            renderChats();
+            showToast("Message pinned");
+          });
+        });
+
+        msgBox.querySelectorAll("[data-del-msg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.chats[activeChatKey] = (state.chats[activeChatKey] || []).filter(x => x.id !== btn.dataset.delMsg);
+            saveState();
+            renderChats();
+          });
+        });
+
         msgBox.scrollTop = msgBox.scrollHeight;
         if (window.lucide) lucide.createIcons();
       }
@@ -5281,6 +5490,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
               <button id="call-mute-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Mute Mic</button>
+              <button id="call-hand-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✋ Raise Hand</button>
               ${wantVideo ? `<button id="call-cam-toggle-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Camera Off</button>` : ""}
               ${wantVideo ? `<button id="call-flip-cam-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Switch Cam</button>` : ""}
               ${wantVideo ? `<button id="call-share-screen-btn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold">Share Screen</button>` : ""}
@@ -5300,6 +5510,16 @@
           ev.target.className = muted ? "px-3.5 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold" : "px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold";
         });
 
+        const handBtn = document.getElementById("call-hand-btn");
+        if (handBtn) {
+          let handUp = false;
+          handBtn.addEventListener("click", () => {
+            handUp = !handUp;
+            handBtn.className = handUp ? "px-3.5 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold" : "px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold";
+            handBtn.textContent = handUp ? "✋ Hand Raised" : "✋ Raise Hand";
+            showToast(handUp ? "Hand raised in meeting" : "Hand lowered");
+          });
+        }
         const camBtn = document.getElementById("call-cam-toggle-btn");
         if (camBtn) {
           camBtn.addEventListener("click", ev => {
@@ -5668,20 +5888,95 @@
       });
       document.getElementById("cal-add-event-btn").addEventListener("click", openAddEventModal);
 
+      document.getElementById("chat-search-input").addEventListener("input", () => renderChats());
+      document.getElementById("chat-unpin-btn").addEventListener("click", () => {
+        delete state.pinnedChats[activeChatKey];
+        saveState();
+        renderChats();
+      });
+      document.getElementById("chat-cancel-reply-btn").addEventListener("click", () => {
+        chatReplyTo = null;
+        document.getElementById("chat-reply-bar").classList.add("hidden");
+      });
+      document.getElementById("chat-emoji-btn").addEventListener("click", () => {
+        const inp = document.getElementById("chat-msg-input");
+        inp.value += " 👍";
+        inp.focus();
+      });
+      document.getElementById("chat-file-input").addEventListener("change", ev => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        if (f.size > 360000) { showToast("Chat file limit is 350 KB", "error"); ev.target.value = ""; return; }
+        const r = new FileReader();
+        r.onload = () => {
+          chatPendingAttachment = { name: f.name, dataUrl: r.result };
+          document.getElementById("chat-reply-text").textContent = `📎 Attached: ${f.name}`;
+          document.getElementById("chat-reply-bar").classList.remove("hidden");
+        };
+        r.readAsDataURL(f);
+      });
+      document.getElementById("chat-new-channel-btn").addEventListener("click", () => {
+        openModal("Create New Team Channel", `
+          <form id="new-ch-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Channel Name</label>
+              <input name="name" required placeholder="e.g. sales-team" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+              <input name="sub" placeholder="Channel purpose" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="nch-cancel" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-lg">Cancel</button>
+              <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-lg">Create Channel</button>
+            </div>
+          </form>
+        `, "max-w-sm");
+        document.getElementById("nch-cancel").addEventListener("click", closeModal);
+        document.getElementById("new-ch-form").addEventListener("submit", ev => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const clean = String(fd.get("name")).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+          if (!clean) return;
+          const key = "ch-" + clean;
+          if (!state.customChannels.some(c => c.key === key)) {
+            state.customChannels.push({ key, label: "# " + clean, sub: String(fd.get("sub") || "Team Channel").trim() });
+          }
+          activeChatKey = key;
+          activeChatPeerId = key;
+          saveState();
+          closeModal();
+          renderChats();
+          showToast(`Created #${clean}`);
+        });
+      });
+      document.getElementById("chat-audio-call-btn").addEventListener("click", () => {
+        const title = document.getElementById("chat-active-title").textContent || "Team";
+        startLiveCall(title, activeChatPeerId || activeChatKey, "Audio");
+      });
+
       document.getElementById("chat-send-form").addEventListener("submit", ev => {
         ev.preventDefault();
         const inp = document.getElementById("chat-msg-input");
         const txt = inp.value.trim();
-        if (!txt) return;
+        if (!txt && !chatPendingAttachment) return;
         const actor = getCurrentActor();
         if (!state.chats[activeChatKey]) state.chats[activeChatKey] = [];
         state.chats[activeChatKey].push({
           id: "M-" + Date.now(),
           senderId: actor.id,
           senderName: actor.name,
-          text: txt,
+          text: txt || (chatPendingAttachment ? "Shared a file" : ""),
+          replyTo: chatReplyTo,
+          attachment: chatPendingAttachment,
+          reactions: {},
           time: getNowTimeStr()
         });
+        chatReplyTo = null;
+        chatPendingAttachment = null;
+        document.getElementById("chat-reply-bar").classList.add("hidden");
+        const fi = document.getElementById("chat-file-input");
+        if (fi) fi.value = "";
         inp.value = "";
         try {
           const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "{}");
@@ -5783,6 +6078,7 @@
       // ==================== INTERNAL & EXTERNAL MAIL MODULE ====================
       let activeMailFolder = "inbox";
       let selectedMailId = null;
+      let mailUnreadOnly = false;
 
       function getActorEmail() {
         const actor = getCurrentActor();
@@ -5790,15 +6086,30 @@
         return emp ? emp.email : (state.company.email || "hr@zerolabsdigitals.com");
       }
 
+      let activeMailCategory = "primary";
+
       function renderMail(mode) {
         if (mode) mountCollabSection("view-mail", "ep-mail-mount", mode);
         const actor = getCurrentActor();
         const adminId = (state.company.adminId || "ZLD-ADMIN").toUpperCase();
         const isActorAdmin = actor.id.toUpperCase() === adminId || actor.id === "ZLD-ADMIN";
 
+        const folderLabels = { inbox: "Inbox", sent: "Sent", drafts: "Drafts", starred: "Starred", trash: "Trash" };
+        const fh = document.getElementById("mail-folder-heading");
+        if (fh) fh.textContent = folderLabels[activeMailFolder] || "Inbox";
         document.querySelectorAll(".mail-folder-btn").forEach(b => {
           const act = b.dataset.mailFolder === activeMailFolder;
-          b.className = `mail-folder-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${act ? "bg-brand-600 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"}`;
+          b.className = `mail-folder-btn shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2 rounded-full lg:rounded-r-full lg:rounded-l-none text-xs transition ${act ? "font-bold bg-[#d3e3fd] text-[#001d35]" : "font-medium text-slate-700 hover:bg-[#eaeef5]"}`;
+        });
+
+        const catBar = document.getElementById("mail-category-tabs");
+        if (catBar) {
+          if (activeMailFolder === "inbox") catBar.classList.remove("hidden");
+          else catBar.classList.add("hidden");
+        }
+        document.querySelectorAll(".mail-cat-btn").forEach(b => {
+          const act = b.dataset.mailCat === activeMailCategory;
+          b.className = `mail-cat-btn flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-semibold transition ${act ? "border-[#0b57d0] text-[#0b57d0] bg-white" : "border-transparent text-slate-600 hover:bg-slate-50"}`;
         });
 
         const q = (document.getElementById("mail-search") ? document.getElementById("mail-search").value : "").toLowerCase().trim();
@@ -5816,50 +6127,101 @@
         const isDraftByActor = m => !m.trashed && !!m.isDraft && (m.fromId === actor.id || (isActorAdmin && m.fromId === "ZLD-ADMIN"));
 
         const unreadCount = state.mails.filter(m => isInboxForActor(m) && !isSentByActor(m) && !(m.readBy || []).includes(actor.id)).length;
+        const draftCount = state.mails.filter(m => isDraftByActor(m)).length;
         const mBadge = document.getElementById("badge-mail");
         const epMBadge = document.getElementById("ep-badge-mail");
-        [mBadge, epMBadge].forEach(el => {
+        const inbCnt = document.getElementById("mail-inbox-count");
+        const drfCnt = document.getElementById("mail-drafts-count");
+        [mBadge, epMBadge, inbCnt].forEach(el => {
           if (!el) return;
           if (unreadCount > 0) { el.textContent = unreadCount; el.classList.remove("hidden"); }
           else el.classList.add("hidden");
         });
+        if (drfCnt) {
+          if (draftCount > 0) { drfCnt.textContent = draftCount; drfCnt.classList.remove("hidden"); }
+          else drfCnt.classList.add("hidden");
+        }
+
+        const extUnread = state.mails.filter(m => isInboxForActor(m) && m.isExternal && !(m.readBy || []).includes(actor.id)).length;
+        const updUnread = state.mails.filter(m => isInboxForActor(m) && m.toId === "ALL" && !(m.readBy || []).includes(actor.id)).length;
+        const extBadge = document.getElementById("mail-ext-badge");
+        const updBadge = document.getElementById("mail-upd-badge");
+        if (extBadge) { if (extUnread > 0) { extBadge.textContent = extUnread; extBadge.classList.remove("hidden"); } else extBadge.classList.add("hidden"); }
+        if (updBadge) { if (updUnread > 0) { updBadge.textContent = updUnread; updBadge.classList.remove("hidden"); } else updBadge.classList.add("hidden"); }
 
         const filtered = state.mails.filter(m => {
-          if (activeMailFolder === "inbox" && !isInboxForActor(m)) return false;
+          if (activeMailFolder === "inbox") {
+            if (!isInboxForActor(m)) return false;
+            if (activeMailCategory === "external" && !m.isExternal) return false;
+            if (activeMailCategory === "updates" && m.toId !== "ALL") return false;
+          }
           if (activeMailFolder === "sent" && !isSentByActor(m)) return false;
           if (activeMailFolder === "drafts" && !isDraftByActor(m)) return false;
           if (activeMailFolder === "starred" && (!m.starred || m.trashed)) return false;
           if (activeMailFolder === "trash" && !m.trashed) return false;
+          if (mailUnreadOnly && (m.readBy || []).includes(actor.id)) return false;
           if (q && !(m.subject.toLowerCase().includes(q) || (m.fromName || "").toLowerCase().includes(q) || (m.body || "").toLowerCase().includes(q))) return false;
           return true;
         });
 
+        const rangeEl = document.getElementById("mail-range-label");
+        if (rangeEl) rangeEl.textContent = filtered.length ? `1–${filtered.length} of ${filtered.length}` : "0 emails";
+
+        const listPane = document.getElementById("mail-list-pane");
+        const reader = document.getElementById("mail-reader");
+        const activeMail = state.mails.find(m => m.id === selectedMailId);
+
+        if (activeMail) {
+          if (listPane) listPane.classList.add("hidden");
+          reader.classList.remove("hidden");
+          reader.classList.add("flex");
+        } else {
+          if (listPane) listPane.classList.remove("hidden");
+          reader.classList.add("hidden");
+          reader.classList.remove("flex");
+        }
+
         const listEl = document.getElementById("mail-list");
         if (!filtered.length) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No emails in ${esc(activeMailFolder)}.</p>`;
+          listEl.innerHTML = `<div class="py-16 text-center text-slate-400 text-xs">No emails in ${esc(folderLabels[activeMailFolder] || activeMailFolder)}.</div>`;
         } else {
           listEl.innerHTML = filtered.map(m => {
-            const isSel = m.id === selectedMailId;
             const isUnread = isInboxForActor(m) && !isSentByActor(m) && !(m.readBy || []).includes(actor.id);
             const hasAtt = Array.isArray(m.attachments) && m.attachments.length > 0;
+            const displayPerson = activeMailFolder === "sent" || activeMailFolder === "drafts" ? ("To: " + (m.toName || m.externalTo || "")) : m.fromName;
+            const snippet = (m.body || "").replace(/\s+/g, " ").trim();
             return `
-              <button type="button" data-open-mail="${esc(m.id)}" class="w-full text-left p-3 rounded-xl border transition ${isSel ? "border-brand-500 bg-brand-50/70" : "border-slate-200 bg-white hover:bg-slate-50"}">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-xs ${isUnread ? "font-extrabold text-slate-900" : "font-semibold text-slate-700"} truncate">${esc(activeMailFolder === "sent" || activeMailFolder === "drafts" ? "To: " + (m.toName || m.externalTo || "") : m.fromName)}</p>
-                  <span class="text-[10px] text-slate-400 shrink-0">${esc(m.date)}</span>
+              <div data-open-mail="${esc(m.id)}" class="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 cursor-pointer transition ${isUnread ? "bg-white hover:shadow-xs" : "bg-[#f2f6fc]/80 hover:bg-[#eaf1fb]/70"}">
+                <button type="button" data-star-row="${esc(m.id)}" class="p-1 rounded hover:bg-slate-200/70 shrink-0 ${m.starred ? "text-amber-500" : "text-slate-300 group-hover:text-slate-500"}" title="Star">
+                  <i data-lucide="star" class="w-4 h-4 ${m.starred ? "fill-amber-400" : ""}"></i>
+                </button>
+                <span class="w-28 sm:w-44 shrink-0 truncate text-xs sm:text-[13px] ${isUnread ? "font-bold text-slate-900" : "font-normal text-slate-700"}">${esc(displayPerson)}</span>
+                <div class="flex-1 min-w-0 flex items-center gap-1.5 text-xs sm:text-[13px]">
+                  ${m.priority === "High" ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700 shrink-0">!</span>' : ""}
+                  ${m.isExternal ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-violet-100 text-violet-700 shrink-0">EXT</span>' : ""}
+                  ${m.isDraft ? '<span class="text-rose-600 font-semibold shrink-0">Draft</span>' : ""}
+                  <span class="truncate">
+                    <span class="${isUnread ? "font-bold text-slate-900" : "font-normal text-slate-800"}">${esc(m.subject)}</span>
+                    <span class="text-slate-500 font-normal"> - ${esc(snippet)}</span>
+                  </span>
                 </div>
-                <p class="text-xs ${isUnread ? "font-bold text-brand-700" : "font-medium text-slate-800"} truncate mt-0.5">${m.priority === "High" ? '<span class="text-rose-600 mr-1">!</span>' : ""}${m.isExternal ? '<span class="text-[9px] bg-violet-100 text-violet-700 px-1 rounded mr-1">EXT</span>' : ""}${esc(m.subject)}</p>
-                <div class="flex items-center justify-between gap-2 mt-0.5">
-                  <p class="text-[11px] text-slate-500 truncate">${esc(m.body)}</p>
-                  ${hasAtt ? `<span class="text-[10px] text-slate-400 shrink-0">📎 ${m.attachments.length}</span>` : ""}
-                </div>
-              </button>
+                ${hasAtt ? `<span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-white text-[10px] text-slate-600 shrink-0">📎 ${m.attachments.length}</span>` : ""}
+                <span class="text-[11px] shrink-0 ${isUnread ? "font-bold text-slate-900" : "text-slate-500"}">${esc(m.date.slice(5))}</span>
+              </div>
             `;
           }).join("");
 
-          listEl.querySelectorAll("[data-open-mail]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              selectedMailId = btn.dataset.openMail;
+          listEl.querySelectorAll("[data-star-row]").forEach(btn => {
+            btn.addEventListener("click", ev => {
+              ev.stopPropagation();
+              const mail = state.mails.find(x => x.id === btn.dataset.starRow);
+              if (mail) { mail.starred = !mail.starred; saveState(); renderMail(); }
+            });
+          });
+
+          listEl.querySelectorAll("[data-open-mail]").forEach(row => {
+            row.addEventListener("click", () => {
+              selectedMailId = row.dataset.openMail;
               const mail = state.mails.find(x => x.id === selectedMailId);
               if (mail) {
                 if (!Array.isArray(mail.readBy)) mail.readBy = [];
@@ -5870,17 +6232,7 @@
           });
         }
 
-        const reader = document.getElementById("mail-reader");
-        const activeMail = state.mails.find(m => m.id === selectedMailId);
-        if (!activeMail) {
-          reader.innerHTML = `
-            <div class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 py-12">
-              <i data-lucide="mail-open" class="w-10 h-10 mb-2 opacity-40"></i>
-              <p class="text-sm font-semibold">Select an email to read</p>
-              <p class="text-xs mt-1">Supports Internal Team Mail &amp; External Email (via Backend API)</p>
-            </div>
-          `;
-        } else {
+        if (activeMail) {
           const attHtml = Array.isArray(activeMail.attachments) && activeMail.attachments.length ? `
             <div class="pt-3 border-t border-slate-100 space-y-1.5">
               <p class="text-[11px] font-bold uppercase text-slate-400">Attachments (${activeMail.attachments.length})</p>
@@ -5897,36 +6249,47 @@
 
           reader.innerHTML = `
             <div class="space-y-4">
-              <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    ${activeMail.priority === "High" ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">High Priority</span>` : ""}
-                    ${activeMail.isDraft ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Draft</span>` : ""}
-                    ${activeMail.deliveryStatus ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${esc(activeMail.deliveryStatus)}</span>` : ""}
-                    <h3 class="text-base font-extrabold text-slate-900">${esc(activeMail.subject)}</h3>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-1">From: <strong>${esc(activeMail.fromName)}</strong> &lt;${esc(activeMail.fromEmail || "")}&gt;</p>
-                  <p class="text-xs text-slate-500">To: <strong>${esc(activeMail.toName || activeMail.externalTo || "")}</strong>${activeMail.ccNames ? " • CC: " + esc(activeMail.ccNames) : ""} • ${esc(activeMail.date)} at ${esc(activeMail.time)}</p>
-                </div>
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <button id="mail-back-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                  Back to ${esc(folderLabels[activeMailFolder] || "Inbox")}
+                </button>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button id="mail-star-btn" type="button" class="p-2 rounded-lg hover:bg-slate-100 ${activeMail.starred ? "text-amber-500" : "text-slate-400"}" title="Star"><i data-lucide="star" class="w-4 h-4"></i></button>
-                  <button id="mail-del-btn" type="button" class="p-2 rounded-lg hover:bg-rose-50 text-rose-600" title="${activeMail.trashed ? "Delete Forever" : "Move to Trash"}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  <button id="mail-star-btn" type="button" class="p-2 rounded-full hover:bg-slate-100 ${activeMail.starred ? "text-amber-500" : "text-slate-400"}" title="Star"><i data-lucide="star" class="w-4 h-4"></i></button>
+                  <button id="mail-del-btn" type="button" class="p-2 rounded-full hover:bg-rose-50 text-rose-600" title="${activeMail.trashed ? "Delete Forever" : "Move to Trash"}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
               </div>
-              <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line min-h-[150px]">${esc(activeMail.body)}</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-bold text-slate-900">${esc(activeMail.subject)}</h3>
+                ${activeMail.priority === "High" ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">High Priority</span>` : ""}
+                ${activeMail.isDraft ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Draft</span>` : ""}
+                ${activeMail.deliveryStatus ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${esc(activeMail.deliveryStatus)}</span>` : ""}
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#c2e7ff] text-[#001d35] font-bold text-xs flex items-center justify-center shrink-0">${esc(getInitials2(activeMail.fromName || "ZL"))}</div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs text-slate-700"><strong>${esc(activeMail.fromName)}</strong> <span class="text-slate-400">&lt;${esc(activeMail.fromEmail || "")}&gt;</span></p>
+                  <p class="text-xs text-slate-500">to <strong>${esc(activeMail.toName || activeMail.externalTo || "")}</strong>${activeMail.ccNames ? " • CC: " + esc(activeMail.ccNames) : ""} • ${esc(activeMail.date)} at ${esc(activeMail.time)}</p>
+                </div>
+              </div>
+              <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-line min-h-[180px] pl-12">${esc(activeMail.body)}</div>
               ${attHtml}
             </div>
-            <div class="pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
-              ${activeMail.trashed ? `<button id="mail-restore-btn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Restore</button>` : ""}
-              ${activeMail.isDraft ? `<button id="mail-edit-draft-btn" type="button" class="px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Resume Draft</button>` : ""}
-              <button id="mail-fwd-btn" type="button" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-lg">Forward</button>
-              <button id="mail-reply-all-btn" type="button" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-lg">Reply All</button>
-              <button id="mail-reply-btn" type="button" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap justify-start gap-2 pl-12">
+              <button id="mail-reply-btn" type="button" class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 rounded-full">
                 <i data-lucide="reply" class="w-3.5 h-3.5"></i>
                 Reply
               </button>
+              <button id="mail-reply-all-btn" type="button" class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 rounded-full">Reply all</button>
+              <button id="mail-fwd-btn" type="button" class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 rounded-full">Forward</button>
+              ${activeMail.trashed ? `<button id="mail-restore-btn" type="button" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Restore</button>` : ""}
+              ${activeMail.isDraft ? `<button id="mail-edit-draft-btn" type="button" class="px-4 py-2 rounded-full bg-[#0b57d0] hover:bg-[#0842a0] text-white text-xs font-bold">Resume Draft</button>` : ""}
             </div>
           `;
+          document.getElementById("mail-back-btn").addEventListener("click", () => {
+            selectedMailId = null;
+            renderMail();
+          });
           document.getElementById("mail-star-btn").addEventListener("click", () => {
             activeMail.starred = !activeMail.starred;
             saveState();
@@ -5940,20 +6303,25 @@
             } else {
               activeMail.trashed = true;
               selectedMailId = null;
-              showToast("Moved to Trash");
+              showToast("Moved to Trash", "info");
             }
             saveState();
             renderMail();
           });
-          const restBtn = document.getElementById("mail-restore-btn");
-          if (restBtn) restBtn.addEventListener("click", () => { activeMail.trashed = false; saveState(); renderMail(); showToast("Email restored"); });
-          const drBtn = document.getElementById("mail-edit-draft-btn");
-          if (drBtn) drBtn.addEventListener("click", () => openComposeMailModal(activeMail.toId, activeMail.subject, activeMail.body, activeMail.id));
-          document.getElementById("mail-reply-btn").addEventListener("click", () => openComposeMailModal(activeMail.fromId, "Re: " + activeMail.subject, ""));
-          document.getElementById("mail-reply-all-btn").addEventListener("click", () => openComposeMailModal(activeMail.fromId, "Re: " + activeMail.subject, "", null, activeMail.ccIds || []));
-          document.getElementById("mail-fwd-btn").addEventListener("click", () => openComposeMailModal("", "Fwd: " + activeMail.subject, "\n\n---------- Forwarded message ----------\nFrom: " + activeMail.fromName + "\n" + activeMail.body));
+          const rst = document.getElementById("mail-restore-btn");
+          if (rst) rst.addEventListener("click", () => {
+            activeMail.trashed = false;
+            saveState();
+            renderMail();
+            showToast("Email restored to Inbox");
+          });
+          const edr = document.getElementById("mail-edit-draft-btn");
+          if (edr) edr.addEventListener("click", () => openComposeMailModal(activeMail.toId, activeMail.subject, activeMail.body, activeMail));
+          document.getElementById("mail-reply-btn").addEventListener("click", () => openComposeMailModal(activeMail.isExternal ? "EXTERNAL" : activeMail.fromId, "Re: " + activeMail.subject, "\n\n--- Original Message ---\n" + activeMail.body, null, activeMail.fromEmail));
+          document.getElementById("mail-reply-all-btn").addEventListener("click", () => openComposeMailModal(activeMail.isExternal ? "EXTERNAL" : activeMail.fromId, "Re: " + activeMail.subject, "\n\n--- Original Message ---\n" + activeMail.body, null, activeMail.fromEmail, activeMail.ccIds));
+          document.getElementById("mail-fwd-btn").addEventListener("click", () => openComposeMailModal("", "Fwd: " + activeMail.subject, "\n\n--- Forwarded Message ---\nFrom: " + activeMail.fromName + "\n" + activeMail.body));
         }
-        if (window.lucide) lucide.createIcons();
+        lucide.createIcons();
       }
 
       function openComposeMailModal(prefillToId, prefillSubject, prefillBody, draftId, prefillCcIds) {
@@ -5980,9 +6348,9 @@
                 </select>
               </div>
             </div>
-            <div id="mail-ext-to-wrap" class="hidden">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">External Recipient Email</label>
-              <input id="mail-ext-to" name="externalTo" type="email" placeholder="client@example.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+            <div id="mail-ext-to-wrap">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">External Email Address <span class="text-slate-400 font-normal">(Fill only if sending to Gmail / outside email)</span></label>
+              <input id="mail-ext-to" name="externalTo" type="email" placeholder="e.g. gururajguru036@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
@@ -6021,9 +6389,9 @@
         `, "max-w-lg");
 
         const toSel = document.getElementById("mail-to-select");
-        const extWrap = document.getElementById("mail-ext-to-wrap");
-        toSel.addEventListener("change", () => {
-          extWrap.classList.toggle("hidden", toSel.value !== "EXTERNAL");
+        const extInp = document.getElementById("mail-ext-to");
+        extInp.addEventListener("input", () => {
+          if (extInp.value.trim()) toSel.value = "EXTERNAL";
         });
 
         let pendingAttachments = [];
@@ -6043,7 +6411,8 @@
         document.getElementById("mail-cancel-btn").addEventListener("click", closeModal);
 
         function buildMailObj(fd, isDraft) {
-          const toId = String(fd.get("toId"));
+          const typedExt = String(fd.get("externalTo") || "").trim();
+          const toId = typedExt ? "EXTERNAL" : String(fd.get("toId"));
           let toName = "All Employees";
           if (toId === "ZLD-ADMIN") toName = "HR Admin";
           else if (toId === "EXTERNAL") toName = String(fd.get("externalTo") || "").trim();
@@ -6158,18 +6527,133 @@
         });
       });
       document.getElementById("mail-search").addEventListener("input", () => renderMail());
+      document.getElementById("mail-filter-all").addEventListener("click", () => {
+        mailUnreadOnly = false;
+        document.getElementById("mail-filter-all").className = "px-2 py-1 rounded-md bg-white text-slate-900 shadow-2xs";
+        document.getElementById("mail-filter-unread").className = "px-2 py-1 rounded-md text-slate-600";
+        renderMail();
+      });
+      document.getElementById("mail-filter-unread").addEventListener("click", () => {
+        mailUnreadOnly = true;
+        document.getElementById("mail-filter-unread").className = "px-2 py-1 rounded-md bg-white text-slate-900 shadow-2xs";
+        document.getElementById("mail-filter-all").className = "px-2 py-1 rounded-md text-slate-600";
+        renderMail();
+      });
       document.getElementById("mail-compose-btn").addEventListener("click", () => openComposeMailModal("", ""));
+      document.querySelectorAll(".mail-cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeMailCategory = btn.dataset.mailCat || "primary";
+          selectedMailId = null;
+          renderMail();
+        });
+      });
+      const mailRefBtn = document.getElementById("mail-refresh-btn");
+      if (mailRefBtn) mailRefBtn.addEventListener("click", () => { renderMail(); showToast("Inbox refreshed", "info"); });
+      const mailSldBtn = document.getElementById("mail-search-filter-btn");
+      if (mailSldBtn) mailSldBtn.addEventListener("click", () => {
+        mailUnreadOnly = !mailUnreadOnly;
+        document.getElementById("mail-filter-all").className = mailUnreadOnly ? "px-2.5 py-1 rounded-md text-slate-600" : "px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs";
+        document.getElementById("mail-filter-unread").className = mailUnreadOnly ? "px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs" : "px-2.5 py-1 rounded-md text-slate-600";
+        renderMail();
+      });
+
+      // PWA Install & Downloadable Chat App Support
+      let deferredInstallPrompt = null;
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        showToast("ZERO Labs Chat App installed!", "success");
+      });
+
+      function downloadStandaloneChatLauncher() {
+        const targetUrl = "https://zerolabsdigitals.pages.dev/?app=chat";
+        const launcherHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>ZERO Labs DIGITALS — Chat App</title><meta http-equiv="refresh" content="0; url=${targetUrl}"><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}a{color:#38bdf8;font-weight:700}</style></head><body><div><h2>Opening ZERO Labs Chat App...</h2><p>If it does not open automatically, <a href="${targetUrl}">click here to launch Chat</a>.</p></div></body></html>`;
+        const blob = new Blob([launcherHtml], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ZERO_Labs_Chat_App.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        showToast("Downloaded ZERO_Labs_Chat_App.html launcher");
+      }
+
+      function openChatAppDownloadModal() {
+        const canNativeInstall = !!deferredInstallPrompt;
+        openModal("ZERO Labs Chat App — Install or Open", `
+          <div class="space-y-4">
+            <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 text-xs text-slate-700 leading-relaxed">
+              You can <strong>chat right here in the website</strong> without downloading anything — or install/download the standalone <strong>ZERO Labs Chat App</strong> for quick 1-click access on Desktop &amp; Mobile.
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+              <button id="modal-pwa-install-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 ${canNativeInstall ? "bg-brand-600 hover:bg-brand-700 text-white" : "bg-slate-800 hover:bg-slate-900 text-white"} text-xs font-bold py-2.5 px-4 rounded-xl">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                ${canNativeInstall ? "Install Native Chat App (1-Click)" : "Install via Browser Menu (Chrome / Edge / Safari)"}
+              </button>
+              <button id="modal-open-chat-win-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                Open Standalone Chat Window
+              </button>
+              <button id="modal-dl-chat-launcher-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-200">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Download Desktop Chat Shortcut (.html)
+              </button>
+            </div>
+            <div class="text-[11px] text-slate-500 space-y-1 pt-1 border-t border-slate-100">
+              <p><strong>Android (Chrome):</strong> Tap menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</p>
+              <p><strong>iPhone (Safari):</strong> Tap <em>Share</em> → <em>Add to Home Screen</em>.</p>
+              <p><strong>Windows / Mac (Chrome/Edge):</strong> Click the install icon in the address bar.</p>
+            </div>
+          </div>
+        `);
+        lucide.createIcons();
+        const pwaBtn = document.getElementById("modal-pwa-install-btn");
+        if (pwaBtn) pwaBtn.addEventListener("click", async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              deferredInstallPrompt = null;
+              closeModal();
+            }
+          } else {
+            showToast("Use your browser's Install App / Add to Home Screen option!", "info");
+          }
+        });
+        const winBtn = document.getElementById("modal-open-chat-win-btn");
+        if (winBtn) winBtn.addEventListener("click", () => {
+          const url = location.protocol.startsWith("http") ? (location.origin + "/?app=chat") : "https://zerolabsdigitals.pages.dev/?app=chat";
+          window.open(url, "ZeroLabsChatWindow", "width=1120,height=760,menubar=no,toolbar=no,location=no,status=no");
+          closeModal();
+        });
+        const dlBtn = document.getElementById("modal-dl-chat-launcher-btn");
+        if (dlBtn) dlBtn.addEventListener("click", () => {
+          downloadStandaloneChatLauncher();
+          closeModal();
+        });
+      }
+
+      const chatDlAppBtn = document.getElementById("chat-download-app-btn");
+      if (chatDlAppBtn) chatDlAppBtn.addEventListener("click", () => openChatAppDownloadModal());
 
       // Restore persisted session & navigation state (prevents unexpected logout on phone calls, app switch, or tab reload)
       function restoreOrShowLogin() {
         const saved = loadSessionState();
+        const urlAppMode = new URLSearchParams(window.location.search).get("app");
         if (saved && saved.portal === "company") {
-          activeTab = saved.activeTab || "dashboard";
+          activeTab = urlAppMode === "chat" ? "chats" : (saved.activeTab || "dashboard");
           if (saved.activeChatKey) activeChatKey = saved.activeChatKey;
           if (saved.activeChatPeerId) activeChatPeerId = saved.activeChatPeerId;
           enterCompanyPortal(true);
         } else if (saved && saved.portal === "employee" && saved.empId && state.employees.some(e => e.id === saved.empId)) {
-          activeEpTab = saved.activeEpTab || "overview";
+          activeEpTab = urlAppMode === "chat" ? "chats" : (saved.activeEpTab || "overview");
           if (saved.activeChatKey) activeChatKey = saved.activeChatKey;
           if (saved.activeChatPeerId) activeChatPeerId = saved.activeChatPeerId;
           enterEmployeePortal(saved.empId, true);
